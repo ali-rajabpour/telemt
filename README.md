@@ -45,8 +45,18 @@ untouched; every other SNI keeps going to your websites.
    Any `config.toml` key can be set this way as `TELEMT_<SECTION>__<KEY>` (nested sections
    joined with `__`); env values override the file. `config.toml` ships with no users, so
    at least one `TELEMT_ACCESS__USERS__<NAME>` is required.
-3. Deploy. Nothing needs to be configured in Traefik; the compose labels add the route.
-4. Get the share link from the container log:
+3. Once per server, before the first deploy, create
+   `/etc/dokploy/traefik/dynamic/telemt.yml` so Traefik sends telemt the PROXY protocol
+   v2 header (Traefik v3.5.2+ only accepts this through a file-defined serversTransport):
+   ```yaml
+   tcp:
+     serversTransports:
+       telemt-proxy-v2:
+         proxyProtocol:
+           version: 2
+   ```
+4. Deploy. The compose labels add the route and reference that transport.
+5. Get the share link from the container log:
    ```bash
    docker logs $(docker ps -qf name=telemt) 2>&1 | grep -o 'tg://proxy[^ ]*' | tail -1
    ```
