@@ -225,9 +225,18 @@ fn set_nested_toml_value(root: &mut toml::Value, path: &[String], raw: &str) {
     }
     let string = || toml::Value::String(raw.to_string());
     let value = match table.get(head) {
-        Some(toml::Value::Boolean(_)) => raw.parse().map(toml::Value::Boolean).unwrap_or_else(|_| string()),
-        Some(toml::Value::Integer(_)) => raw.parse().map(toml::Value::Integer).unwrap_or_else(|_| string()),
-        Some(toml::Value::Float(_)) => raw.parse().map(toml::Value::Float).unwrap_or_else(|_| string()),
+        Some(toml::Value::Boolean(_)) => raw
+            .parse()
+            .map(toml::Value::Boolean)
+            .unwrap_or_else(|_| string()),
+        Some(toml::Value::Integer(_)) => raw
+            .parse()
+            .map(toml::Value::Integer)
+            .unwrap_or_else(|_| string()),
+        Some(toml::Value::Float(_)) => raw
+            .parse()
+            .map(toml::Value::Float)
+            .unwrap_or_else(|_| string()),
         None => raw
             .parse()
             .map(toml::Value::Integer)
@@ -253,7 +262,10 @@ mod env_override_tests {
             ("TELEMT_SERVER__PROXY_PROTOCOL", "true"),
             ("TELEMT_CENSORSHIP__TLS_DOMAIN", "example.org"),
             ("TELEMT_CENSORSHIP__MASK", "true"),
-            ("TELEMT_ACCESS__USERS__MyUser", "00112233445566778899aabbccddeeff"),
+            (
+                "TELEMT_ACCESS__USERS__MyUser",
+                "00112233445566778899aabbccddeeff",
+            ),
             ("TELEMT___BROKEN", "x"),
             ("PATH", "/bin"),
         ]
@@ -262,7 +274,10 @@ mod env_override_tests {
 
         assert_eq!(root["server"]["port"].as_integer(), Some(8443));
         assert_eq!(root["server"]["proxy_protocol"].as_bool(), Some(true));
-        assert_eq!(root["censorship"]["tls_domain"].as_str(), Some("example.org"));
+        assert_eq!(
+            root["censorship"]["tls_domain"].as_str(),
+            Some("example.org")
+        );
         assert_eq!(root["censorship"]["mask"].as_bool(), Some(true));
         assert_eq!(
             root["access"]["users"]["MyUser"].as_str(),
