@@ -26,7 +26,10 @@
 
 services:
   telemt:
-    image: ghcr.io/telemt/telemt:latest
+    # Always build this fork. Upstream's ghcr image has no TELEMT_* env
+    # overrides, so a pulled image silently runs the baked default config.
+    image: telemt-dokploy:local
+    pull_policy: build
     build:
       context: .
       target: prod
